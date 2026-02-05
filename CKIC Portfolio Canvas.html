@@ -1464,36 +1464,12 @@ function drawCustomView() {
         });
     });
 
-    // Calculate positions with circular arrangement for multiple projects in same cell
-    const positions = new Map();
-    filteredData.forEach((d, i) => {
-        const xVal = getAxisValue(d, xAxis);
-        const yVal = getAxisValue(d, yAxis);
-        const key = `${xVal}-${yVal}`;
-        if (!positions.has(key)) positions.set(key, []);
-        positions.get(key).push({...d, idx: positions.get(key).length});
-    });
-    
+    // Calculate positions
     filteredData.forEach(d => {
         const xVal = getAxisValue(d, xAxis);
         const yVal = getAxisValue(d, yAxis);
-        const key = `${xVal}-${yVal}`;
-        const siblings = positions.get(key);
-        const myEntry = siblings.find(s => s.id === d.id && getAxisValue(s, xAxis) === xVal && getAxisValue(s, yAxis) === yVal);
-        const idx = myEntry ? myEntry.idx : 0;
-        const total = siblings.length;
-        const baseX = xScale(xVal) + xScale.bandwidth()/2;
-        const baseY = yScale(yVal) + yScale.bandwidth()/2;
-        
-        if (total === 1) {
-            d.px = baseX;
-            d.py = baseY;
-        } else {
-            const angle = (idx / total) * 2 * Math.PI + Math.PI/4;
-            const radius = Math.min(15, 8 + total * 1.5);
-            d.px = baseX + Math.cos(angle) * radius;
-            d.py = baseY + Math.sin(angle) * radius;
-        }
+        d.px = xScale(xVal) + xScale.bandwidth()/2 + (Math.random() - 0.5) * 20;
+        d.py = yScale(yVal) + yScale.bandwidth()/2 + (Math.random() - 0.5) * 15;
     });
 
     // Connection lines
