@@ -492,18 +492,9 @@ function drawPartnerDrillView(partnerType) {
         .attr("stroke", "#142A30")
         .attr("stroke-width", 1.5)
         .attr("opacity", 0.85)
-        .on("mouseover", function(e, d) {
-            tooltip.style("visibility", "visible")
-                .html(`<strong>${d.name}</strong><br/>Lever: ${d.lever}<br/>Audience: ${d.audience}<br/>Cluster: ${d.cluster}<br/>Duration: ${d.duration_months}m`);
-            highlightProjectByName(d.name);
-        })
-        .on("mousemove", function(e) {
-            tooltip.style("top", (e.pageY - 10) + "px").style("left", (e.pageX + 10) + "px");
-        })
-        .on("mouseout", function() {
-            tooltip.style("visibility", "hidden");
-            unhighlightAll();
-        })
+        .on("mouseover", (e, d) => { showTooltip(e, d); highlightProjectByName(d.name); })
+        .on("mousemove", moveTooltip)
+        .on("mouseout", () => { hideTooltip(); unhighlightAll(); })
         .on("click", (e, d) => showModal(d));
 
     updateTable(expandedData);
@@ -662,18 +653,9 @@ function drawAudienceDrillView(audienceType) {
         .attr("stroke", "#142A30")
         .attr("stroke-width", 1.5)
         .attr("opacity", 0.85)
-        .on("mouseover", function(e, d) {
-            tooltip.style("visibility", "visible")
-                .html(`<strong>${d.name}</strong><br/>Lever: ${d.lever}<br/>Partner: ${d.partner}<br/>Cluster: ${d.cluster}<br/>Duration: ${d.duration_months}m`);
-            highlightProjectByName(d.name);
-        })
-        .on("mousemove", function(e) {
-            tooltip.style("top", (e.pageY - 10) + "px").style("left", (e.pageX + 10) + "px");
-        })
-        .on("mouseout", function() {
-            tooltip.style("visibility", "hidden");
-            unhighlightAll();
-        })
+        .on("mouseover", (e, d) => { showTooltip(e, d); highlightProjectByName(d.name); })
+        .on("mousemove", moveTooltip)
+        .on("mouseout", () => { hideTooltip(); unhighlightAll(); })
         .on("click", (e, d) => showModal(d));
 
     updateTable(expandedData);
@@ -816,18 +798,10 @@ function drawActorsView() {
         .attr("fill", d => clusterColors[d.cluster])
         .attr("stroke", "#142A30")
         .attr("stroke-width", 1.5)
-        .on("mouseover", function(e, d) {
-            d3.select(this).attr("stroke", "#E0E56E").attr("stroke-width", 3);
-            tooltip.style("visibility", "visible")
-                .html(`<strong>${d.name}</strong><br/>Partner: ${d.partner}<br/>Audience: ${d.audience}<br/>Cluster: ${d.cluster}<br/>Duration: ${d.duration_months}m`);
-        })
-        .on("mousemove", function(e) {
-            tooltip.style("top", (e.pageY - 10) + "px").style("left", (e.pageX + 10) + "px");
-        })
-        .on("mouseout", function() {
-            d3.select(this).attr("stroke", "#142A30").attr("stroke-width", 1.5);
-            tooltip.style("visibility", "hidden");
-        })
+        .attr("opacity", 0.85)
+        .on("mouseover", (e, d) => showTooltip(e, d))
+        .on("mousemove", moveTooltip)
+        .on("mouseout", hideTooltip)
         .on("click", (e, d) => showModal(d));
 
     // Update table
@@ -974,28 +948,9 @@ function unhighlightAll() {
 
 // Highlighting for drill-down views (by project name)
 function highlightProjectByName(projectName) {
-    console.log("highlightProjectByName called with:", projectName);
-
-    // Dim all bubbles that don't match this project name
-    const bubbles = svg.selectAll(".bubble");
-    console.log("Total bubbles found:", bubbles.size());
-
-    bubbles.each(function(d) {
-        console.log("Bubble data:", d.name, "matches:", d.name === projectName);
-    });
-
-    bubbles.classed("dimmed", d => d.name !== projectName);
-
-    // Highlight/dim connection lines based on project name
-    const lines = svg.selectAll(".connection-line");
-    console.log("Total connection lines found:", lines.size());
-
-    lines.each(function() {
-        const lineName = this.getAttribute("data-project-name");
-        console.log("Line project name:", lineName, "matches:", lineName === projectName);
-    });
-
-    lines.classed("highlighted", function() {
+    svg.selectAll(".bubble").classed("dimmed", d => d.name !== projectName);
+    svg.selectAll(".connection-line")
+        .classed("highlighted", function() {
             return this.getAttribute("data-project-name") === projectName;
         })
         .classed("dimmed", function() {
