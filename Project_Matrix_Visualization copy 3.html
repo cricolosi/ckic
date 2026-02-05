@@ -489,7 +489,7 @@ function drawPartnerDrillView(partnerType) {
         .attr("cy", d => d.py)
         .attr("r", d => sizeScale(d.duration_months))
         .attr("fill", d => clusterColors[d.cluster])
-        .attr("stroke", "#142A30")
+        .attr("stroke", "#fff")
         .attr("stroke-width", 1.5)
         .attr("opacity", 0.85)
         .on("mouseover", (e, d) => { showTooltip(e, d); highlightProjectByName(d.name); })
@@ -650,7 +650,7 @@ function drawAudienceDrillView(audienceType) {
         .attr("cy", d => d.py)
         .attr("r", d => sizeScale(d.duration_months))
         .attr("fill", d => clusterColors[d.cluster])
-        .attr("stroke", "#142A30")
+        .attr("stroke", "#fff")
         .attr("stroke-width", 1.5)
         .attr("opacity", 0.85)
         .on("mouseover", (e, d) => { showTooltip(e, d); highlightProjectByName(d.name); })
@@ -796,7 +796,7 @@ function drawActorsView() {
         .attr("cy", d => d.py)
         .attr("r", d => sizeScale(d.duration_months))
         .attr("fill", d => clusterColors[d.cluster])
-        .attr("stroke", "#142A30")
+        .attr("stroke", "#fff")
         .attr("stroke-width", 1.5)
         .attr("opacity", 0.85)
         .on("mouseover", (e, d) => showTooltip(e, d))
@@ -1036,9 +1036,9 @@ function drawLeverView(lever) {
         .attr("r", d => sizeScale(d.duration_months))
         .attr("fill", d => clusterColors[d.cluster])
         .attr("stroke", "#fff").attr("stroke-width", 2).attr("opacity", 0.9)
-        .on("mouseover", (e, d) => showTooltip(e, d))
+        .on("mouseover", (e, d) => { showTooltip(e, d); highlightProject(d.id); })
         .on("mousemove", moveTooltip)
-        .on("mouseout", hideTooltip)
+        .on("mouseout", () => { hideTooltip(); unhighlightAll(); })
         .on("click", (e, d) => showModal(d));
     
     updateTable(filteredData);
@@ -1116,6 +1116,7 @@ function drawActorView(actor, type) {
         d.py = yScale(currentTab === "levers-thematics" ? d.thematic : d.actor_audience) + yScale.bandwidth()/2 + (Math.random() - 0.5) * 15;
     });
     
+
     // Bubbles
     svg.selectAll(".bubble").data(filteredData).enter().append("circle")
         .attr("class", "bubble")
@@ -1123,9 +1124,9 @@ function drawActorView(actor, type) {
         .attr("r", d => sizeScale(d.duration_months))
         .attr("fill", d => clusterColors[d.cluster])
         .attr("stroke", "#fff").attr("stroke-width", 2).attr("opacity", 0.9)
-        .on("mouseover", (e, d) => showTooltip(e, d))
+        .on("mouseover", (e, d) => { showTooltip(e, d); highlightProject(d.id); })
         .on("mousemove", moveTooltip)
-        .on("mouseout", hideTooltip)
+        .on("mouseout", () => { hideTooltip(); unhighlightAll(); })
         .on("click", (e, d) => showModal(d));
     
     updateTable(filteredData);
@@ -1205,6 +1206,24 @@ function drawThematicView(thematic) {
         d.py = yScale(currentTab === "levers-thematics" ? d.lever : d.actor_audience) + yScale.bandwidth()/2 + (Math.random() - 0.5) * 15;
     });
     
+
+    // Connection lines
+    const projectGroups = d3.group(filteredData, d => d.id);
+    projectGroups.forEach((entries, projectId) => {
+        if (entries.length > 1) {
+            for (let i = 0; i < entries.length - 1; i++) {
+                for (let j = i + 1; j < entries.length; j++) {
+                    svg.append("line")
+                        .attr("class", "connection-line")
+                        .attr("data-project-id", projectId)
+                        .attr("x1", entries[i].px).attr("y1", entries[i].py)
+                        .attr("x2", entries[j].px).attr("y2", entries[j].py)
+                        .attr("stroke", clusterColors[entries[0].cluster]);
+                }
+            }
+        }
+    });
+
     // Bubbles
     svg.selectAll(".bubble").data(filteredData).enter().append("circle")
         .attr("class", "bubble")
@@ -1212,9 +1231,9 @@ function drawThematicView(thematic) {
         .attr("r", d => sizeScale(d.duration_months))
         .attr("fill", d => clusterColors[d.cluster])
         .attr("stroke", "#fff").attr("stroke-width", 2).attr("opacity", 0.9)
-        .on("mouseover", (e, d) => showTooltip(e, d))
+        .on("mouseover", (e, d) => { showTooltip(e, d); highlightProject(d.id); })
         .on("mousemove", moveTooltip)
-        .on("mouseout", hideTooltip)
+        .on("mouseout", () => { hideTooltip(); unhighlightAll(); })
         .on("click", (e, d) => showModal(d));
     
     updateTable(filteredData);
